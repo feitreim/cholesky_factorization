@@ -1,0 +1,47 @@
+Day 1:
+implemented a slow SPD check for unit testing.
+
+Day 2:
+Implemented the cholesky algorithm from Trefethen-Bau,
+getting rid of crappy spd check function, not useful and has numerical issues w/ eigvals super close to 0 even on relatively simple matrices.
+cholesky is within atol = 1e-5 of the julia library function cholesky. tests check between m=2:1000, eval norm(cholesky(A) - my.cholesky(A), p=2.0) < 1e-5
+was using A'A to get SPD matrices but this is just not the right way to do it. correct impl in Ops.rand_spd().
+
+rand_spd testing:
+there are several methods for generating random SPD matrices.
+method 1:
+A=rand(n,n)
+A = (A*A') + I
+
+method 2:
+A = rand(n,n)
+A = (0.5 * (A+A')) + nI
+
+```
+julia> @benchmark Ops.rand_spd_1(256)
+BenchmarkTools.Trial: 10000 samples with 1 evaluation per sample.
+ Range (min … max):  227.667 μs … 101.048 ms  ┊ GC (min … max):  0.00% …  0.00%
+ Time  (median):     244.458 μs               ┊ GC (median):     0.00%
+ Time  (mean ± σ):   323.761 μs ±   1.046 ms  ┊ GC (mean ± σ):  10.13% ± 14.71%
+
+  ▅█▃▂▂▁      ▁ ▁                                 ▁             ▁
+  ████████████████████▇▇▇▆▇▆▆▅▅▅▅▅▅▄▄▄▅▅▃▃▄▄▄▄▄▆████▇▆▆▅▆▅▄▄▂▄▄ █
+  228 μs        Histogram: log(frequency) by time        1.1 ms <
+
+ Memory estimate: 1.50 MiB, allocs estimate: 9.
+
+julia> @benchmark Ops.rand_spd_2(256)
+BenchmarkTools.Trial: 10000 samples with 1 evaluation per sample.
+ Range (min … max):  109.708 μs …   1.206 ms  ┊ GC (min … max):  0.00% … 85.14%
+ Time  (median):     121.917 μs               ┊ GC (median):     0.00%
+ Time  (mean ± σ):   152.848 μs ± 142.569 μs  ┊ GC (mean ± σ):  19.20% ± 16.80%
+
+  ▇█▂                                                     ▁▁▁▁  ▁
+  ████▇▄▄▁▃▁▁▃▃▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▅█████ █
+  110 μs        Histogram: log(frequency) by time        831 μs <
+```
+method 2 is both faster and produces much better conditoned matrices. c ~= 16,000 vs c ~= 1.5 @ 256x256,
+so thats what I will use for benching and most tests, but saving the other method for testing on worse conditioned matrices.
+
+This is great however this has revealed that my algorithm has issues with ensuring the matrix is SPD, as the benchmark frequently fails due to
+exceptions being thrown by non spd matrices. This is pretty rare and without doing several hundred iters is hard to replicate.
