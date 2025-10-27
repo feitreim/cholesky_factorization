@@ -45,3 +45,16 @@ so thats what I will use for benching and most tests, but saving the other metho
 
 This is great however this has revealed that my algorithm has issues with ensuring the matrix is SPD, as the benchmark frequently fails due to
 exceptions being thrown by non spd matrices. This is pretty rare and without doing several hundred iters is hard to replicate.
+benchmarking has revealed that "pretty rare" actually means all the time.
+
+stability is in fact not related to my algorithm but instead the benchmarking tool i have been using. unfortunate, because of this right now there is an extra deepcopy in the function.
+
+Day 3:
+I have fixed the evaluation issues. this allows me to see that I have 0 allocs
+First order of operations today is properly vectorizing the naive algorithm, using some blas functions to exploit the symmetry of the update.
+This leaves me with a an algorithm that is extremely close to the stdlib version. at 16x16 1.4x slower, at 256x256 1.91x slower and at 1024 3.87x slower.
+it is also 3x faster than the vectorized cholesky-crout algorithm at 256x256 and 35x faster than the unvectorized version, even with 0 allocs.
+it is 70x faster than my first working implementation.
+
+Implemented determinant calculation. Accurate for any thing reasonable, gets slightly different results when determinants are huge (>1e30).
+My det function is actually faster than the stdlib at 32x32. see choleskyperf.txt
