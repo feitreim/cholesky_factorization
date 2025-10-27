@@ -28,3 +28,18 @@ the builtin never has this happen.
 >>> @time Ops.cholesky(A)
 >>>   0.154333 seconds (262.19 k allocations: 96.535 MiB, 71.21% gc time)
 this is the memory allocations of cholesky @ 256x256, really shouldn't be happening this often.
+
+Adding Views to reduce copys cut allocs 1/4 so far. This is a big speedup.
+>>> julia> A = Ops.rand_spd(256); @time Ops.cholesky(A)
+>>>   0.018462 seconds (65.29 k allocations: 23.996 MiB, 5.56% gc time)
+julia> @benchmark Ops.cholesky(S) setup=(S=Ops.rand_spd(256))
+BenchmarkTools.Trial: 423 samples with 1 evaluation per sample.
+ Range (min … max):   9.582 ms … 97.926 ms  ┊ GC (min … max):  0.00% … 89.80%
+ Time  (median):     10.461 ms              ┊ GC (median):     4.60%
+ Time  (mean ± σ):   11.420 ms ±  8.426 ms  ┊ GC (mean ± σ):  12.45% ±  9.64%
+
+    ▃▅▇▇▅█▃
+  ▇▆███████▇▄▄▄▄▁▁▁▄▁▁▁▁▁▁▁▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▄▁▄▁▆ ▇
+  9.58 ms      Histogram: log(frequency) by time      18.9 ms <
+
+ Memory estimate: 24.00 MiB, allocs estimate: 65290.

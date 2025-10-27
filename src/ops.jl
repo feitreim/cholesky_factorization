@@ -1,6 +1,7 @@
 module Ops
 
 using LinearAlgebra
+using LinearAlgebra.BLAS
 
 """
 Generates a random n x n spd matrix.
@@ -32,9 +33,9 @@ function cholesky(A::AbstractMatrix)
     for k in 1:m
         @assert A[k,k]>0 "matrix A is not SPD because A[$(k),$(k)] = $(A[k,k])."
         for j in k+1:m
-           A[j,j:m] .= A[j, j:m] - A[k,j:m] * (A[k,j]/A[k,k])
+            @view(A[j,j:m]) .-= @view(A[k,j:m]) * (A[k,j]/A[k,k])
         end
-        A[k, k:m] .= A[k, k:m]/sqrt(A[k,k])
+        @view(A[k, k:m]) ./= sqrt(A[k,k])
     end
     return UpperTriangular(A)
 end
