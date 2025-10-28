@@ -54,3 +54,25 @@ end
         @test abs(gt - d) < atol
     end
 end
+
+@testset "solving" begin
+     A = [6.0 15.0 55; 15 55 225; 55 225 979]
+     b = [76.0; 295.0; 1259.0]
+     L = Ops.cholesky(A)
+     y = Ops.forward_sub(L, b)
+     y_gt = [31.02687007525359; 25.099800796022258; 6.110100926607808]
+     @test norm(y_gt - y) < atol
+     x = Ops.backward_sub(L, y)
+     x_gt = [1.0, 1.0, 1.0]
+     @test norm(x_gt - x) < atol
+end
+
+@testset "inv" begin
+    for n in [8, 16, 32], i in 1:10
+        A = Ops.rand_spd(n)
+        L = Ops.cholesky(A)
+        L_inv = Ops.lt_inv(L)
+        x = rand(n)
+        @test norm((L_inv * L * x) - x) < atol
+    end
+end

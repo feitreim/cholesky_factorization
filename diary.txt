@@ -58,3 +58,54 @@ it is 70x faster than my first working implementation.
 
 Implemented determinant calculation. Accurate for any thing reasonable, gets slightly different results when determinants are huge (>1e30).
 My det function is actually faster than the stdlib at 32x32. see choleskyperf.txt
+
+forward sub + backward sub done, solving a 256x256 system takes 319.042μs (median)
+
+## Pascal Matrix
+After computing the determinant of several pascal matrices it is clear that det(pascal(p,n)) = p^n
+
+## problem 3
+by putting putting a maximum error on ||x-x_hat|| I observe:
+
+max error: 1e-8 => lambda = 5833
+max error: 1e-7 => lambda = 18274
+max error: 1e-6 => lambda = 48385
+max error: 1e-5 => lambda = 186215
+max error: 1e-4 => lambda = 552326
+max error: 1e-3 => lambda = 1.503e6
+max error: 1e-2 => lambda = 5.935e6
+max error: 1e-1 => lambda = 1.748e7
+max error: 1e-0 => lambda = 7.107e7
+no constraint runs until lambda = 2.684e8
+
+using the stdlibrary cholesky decomp instead of mine:
+max error: 1e-5 => lambda = 187525
+max error: 1e-3 => lambda = 3.030e6
+max error: 1e-1 => lambda = 2.415e7
+max error: 1e-0 => lambda = 6.638e7
+no constraint runs until lambda = 9.513e7
+better than mine at low lambda but slightly worse perf at super high lambda, overall we see that right around ~1e8
+is the maximum for this method.
+
+
+using B\b to solve
+max error: 1e-5 => lambda = 2.429e10
+max error: 1e-4 => lambda = 3.570e11
+max error: 1e-3 => lambda = 2.870e12
+max error: 1e-2 => lambda = 2.499e13
+max error: 1e-1 => lambda = 2.675e14
+max error: 1e-0 => lambda = 2.870e14
+no constraint runs as close to forever as i can tell.
+
+## problem 3
+The almost tridiagonal matrix successfully cholesky factorizes until n=1512 but when it
+fails here it fails on the last entry with a value of -8.817e-19, which seems very much
+within the range of floating point error. There are some matrices that succeed from this
+point on but most start to fail.
+
+With positive 1s in the corners it is much more stable than previous. easily reaching
+n = 32,768 and beyond. Additonally it appears to be stable randomly sampling between
+2:16484 for many iters without a failure.
+
+With 1s on the off-diagonals and -1s in the corners we again see stability. being
+successful at sampling between 2:16484 for a long time.
