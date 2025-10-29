@@ -188,6 +188,7 @@ function rand_spd_illc(n::Int)
     return (A*A')+I
 end
 
+
 """
 Generate a pascal matrix where the first row and column are p and all other values are defined
 a_i,j = a_i,j-1 + a_i-1,j

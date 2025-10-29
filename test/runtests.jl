@@ -21,7 +21,7 @@ sizes = [3, 16, 256, 1024]
     @test norm(L - Ops.cholesky(A)) < atol
 
     for n in sizes
-        for i in 1:10
+        for i in 1:100
             local A = Ops.rand_spd(n)
             local L = cholesky(A).L
             @test norm(L - Ops.cholesky(A)) < atol
@@ -29,7 +29,7 @@ sizes = [3, 16, 256, 1024]
     end
 
     for n in sizes
-        for i in 1:10
+        for i in 1:100
             local A = Ops.rand_spd_illc(n)
             local L = cholesky(A).L
             @test norm(L - Ops.cholesky(A)) < atol
@@ -65,6 +65,15 @@ end
      x = Ops.backward_sub(L, y)
      x_gt = [1.0, 1.0, 1.0]
      @test norm(x_gt - x) < atol
+
+     for n in [16, 32, 128], i in 1:10
+         A = Ops.rand_spd(n)
+         x = rand(n)
+         b = A*x
+         sol = A\b
+         mine = Ops.solve(A,b)
+         @test norm(sol-mine) < atol
+     end
 end
 
 @testset "inv" begin

@@ -7,7 +7,7 @@ suite = BenchmarkGroup()
 
 suite["chol"] = BenchmarkGroup(["cholesky decomp"])
 
-for n in [8, 16, 256, 512, 1024, 2048, 4096, 8192, 16484]
+for n in [8, 16,32,64,128,256,512,1024,2048,4096]
     suite["chol"]["trefethen-bau"][n] = @benchmarkable Ops.cholesky_naive(S) setup=(S=Ops.rand_spd($n)) evals=1
     suite["chol"]["vectorized"][n] = @benchmarkable Ops.cholesky(S) setup=(S=Ops.rand_spd($n)) evals=1
     suite["chol"]["crout"][n] = @benchmarkable Ops.cholesky_crout(S) setup=(S=Ops.rand_spd($n)) evals=1

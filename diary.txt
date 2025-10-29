@@ -61,8 +61,19 @@ My det function is actually faster than the stdlib at 32x32. see choleskyperf.tx
 
 forward sub + backward sub done, solving a 256x256 system takes 319.042μs (median)
 
-## Pascal Matrix
+## Problem 1
 After computing the determinant of several pascal matrices it is clear that det(pascal(p,n)) = p^n
+
+## Problem 2
+The cholesky factorization of the inverse of pascal matrices is generally successful, definitely with small matrices, at larger n
+it definitely gets unstable, although the offending A_kk is usually extremely small and seems within floating point error.
+
+for n ∈ 1:4096
+    B = Ops.inv(Ops.pascal(64,n))
+    B = 0.5 * (B + B')
+    Ops.cholesky(B)
+    print("$n\n")
+end
 
 ## problem 3
 by putting putting a maximum error on ||x-x_hat|| I observe:
@@ -84,8 +95,6 @@ max error: 1e-3 => lambda = 3.030e6
 max error: 1e-1 => lambda = 2.415e7
 max error: 1e-0 => lambda = 6.638e7
 no constraint runs until lambda = 9.513e7
-better than mine at low lambda but slightly worse perf at super high lambda, overall we see that right around ~1e8
-is the maximum for this method.
 
 
 using B\b to solve
@@ -96,6 +105,9 @@ max error: 1e-2 => lambda = 2.499e13
 max error: 1e-1 => lambda = 2.675e14
 max error: 1e-0 => lambda = 2.870e14
 no constraint runs as close to forever as i can tell.
+
+better than mine at low lambda but slightly worse perf at super high lambda, overall we see that right around ~1e8
+is the maximum for this method.
 
 ## problem 3
 The almost tridiagonal matrix successfully cholesky factorizes until n=1512 but when it
