@@ -1,5 +1,7 @@
 module Ops
 
+export cholesky
+
 using LinearAlgebra
 using LinearAlgebra.BLAS
 

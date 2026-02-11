@@ -1,0 +1,13 @@
+# Julia
+Manifest.toml
+
+# macOS
+.DS_Store
+
+# Editor
+*.swp
+*~
+
+# Raw logs
+choleskyperf.txt
+test-results.txt
